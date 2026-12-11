@@ -1,7 +1,7 @@
 "use client";
 import { useLanguage, LanguageSwitch } from "./LanguageProvider";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { CreditCard, Settings2, BookOpen, ShieldCheck, ArrowUpRight, Plus, Search, Upload, Download, QrCode, Pencil, Copy, Mail, ChevronRight, Users, CheckCircle2, FileEdit, MoreHorizontal, LoaderCircle, Check, RefreshCw, Power, X, Sparkles } from "lucide-react";
+import { CreditCard, Settings2, ShieldCheck, ArrowUpRight, Plus, Search, Upload, Download, QrCode, Pencil, Copy, Mail, ChevronRight, Users, CheckCircle2, FileEdit, MoreHorizontal, LoaderCircle, Check, RefreshCw, Power, X } from "lucide-react";
 import { defaultCompany, initials, statusLabels, type Card, type CardProfile, type CompanySettings, type AuditEvent, type CardStatus } from "../../lib/card-types";
 import { makeCSV, csvColumns } from "../../lib/card-files";
 import BusinessCard from "./BusinessCard";
@@ -10,7 +10,6 @@ import ImportDialog from "./ImportDialog";
 import ShareDialog, { downloadFile, copyText } from "./ShareDialog";
 import SignatureDialog from "./SignatureDialog";
 import CompanyForm from "./CompanyForm";
-import Guide from "./Guide";
 import Dialog from "./Dialog";
 
 async function api<T = unknown>(path: string, method = "GET", body?: unknown): Promise<T> {
@@ -25,7 +24,7 @@ export default function CardManager() {
 
   const [cards, setCards] = useState<Card[]>([]), [company, setCompany] = useState<CompanySettings>(defaultCompany), [audit, setAudit] = useState<AuditEvent[]>([]);
   const [loading, setLoading] = useState(true), [error, setError] = useState(""), [notice, setNotice] = useState("");
-  const [tab, setTab] = useState<"cards" | "settings" | "guide">("cards"), [selected, setSelected] = useState("");
+  const [tab, setTab] = useState<"cards" | "settings">("cards"), [selected, setSelected] = useState("");
   const [status, setStatus] = useState<"all" | CardStatus>("all"), [search, setSearch] = useState(""), [department, setDepartment] = useState("all");
   const [editing, setEditing] = useState<"new" | Card | null>(null), [sharing, setSharing] = useState<Card | null>(null), [signature, setSignature] = useState<Card | null>(null), [importing, setImporting] = useState(false), [deactivating, setDeactivating] = useState<Card | null>(null), [savingStatus, setSavingStatus] = useState(false);
   const [previewLanguage, setPreviewLanguage] = useState<"en" | "zh">("en");
@@ -54,10 +53,9 @@ export default function CardManager() {
     <aside className="sidebar"><a className="app-brand" href="/admin"><div className="brand-icon"><CreditCard size={24} /></div><div><strong>PHK</strong><span>e-Name Card</span></div></a><div className="sidebar-label">WORKSPACE</div><nav aria-label={t("管理導覽")}>
       <button className={tab === "cards" ? "active" : ""} onClick={() => setTab("cards")}><CreditCard size={19} /><span>{t("名片管理")}</span><span className="nav-count">{cards.length}</span></button>
       <button className={tab === "settings" ? "active" : ""} onClick={() => setTab("settings")}><Settings2 size={19} /><span>{t("公司設定")}</span></button>
-      <button className={tab === "guide" ? "active" : ""} onClick={() => setTab("guide")}><BookOpen size={19} /><span>{t("使用指引")}</span></button>
-    </nav><div className="sidebar-note"><div className="sidebar-note-icon"><Sparkles size={20} /></div><strong>{t("小小名片，更多連繫。")}</strong><p>{t("資料隨時更新，")}<br />{t("聯繫始終如一。")}</p><button onClick={() => setTab("guide")}>{t("開始使用 ")}<ArrowUpRight size={15} /></button></div><div className="sidebar-bottom"><div className="ga-avatar">GA</div><div><strong>General Affairs</strong><span>{t("私人試用工作區")}</span></div><ShieldCheck size={17} /></div></aside>
-    <div className="main-shell"><header className="topbar"><div className="breadcrumb">{t("PHK 工作區 ")}<ChevronRight size={14} /><strong>{tab === "cards" ? t("名片管理") : tab === "settings" ? t("公司設定") : t("使用指引")}</strong></div><div className="topbar-tools"><span className="private-badge"><ShieldCheck size={14} />{t("私人試用版")}</span><LanguageSwitch /></div></header>
-      <main className="workspace"><div className="page-heading"><div><span className="eyebrow">{tab === "cards" ? "DIGITAL BUSINESS CARDS" : tab === "settings" ? "COMPANY PROFILE" : "YOUR FIRST CARD"}</span><h1>{tab === "cards" ? t("名片管理") : tab === "settings" ? t("公司設定") : t("使用指引")}</h1><p>{tab === "cards" ? t("統一管理同事的電子名片，讓每次聯繫更方便。") : tab === "settings" ? t("統一品牌及公司資料，保持每張名片一致。") : t("四個步驟，建立及管理你的電子名片。")}</p></div>{tab === "cards" && <button className="btn btn-primary" onClick={() => setEditing("new")} disabled={loading || Boolean(error)}><Plus size={18} />{t("新增名片")}</button>}</div>
+    </nav><div className="sidebar-bottom"><div className="ga-avatar">GA</div><div><strong>General Affairs</strong><span>{t("私人試用工作區")}</span></div><ShieldCheck size={17} /></div></aside>
+    <div className="main-shell"><header className="topbar"><div className="breadcrumb">{t("PHK 工作區 ")}<ChevronRight size={14} /><strong>{tab === "cards" ? t("名片管理") : t("公司設定")}</strong></div><div className="topbar-tools"><span className="private-badge"><ShieldCheck size={14} />{t("私人試用版")}</span><LanguageSwitch /></div></header>
+      <main className="workspace"><div className="page-heading"><div><span className="eyebrow">{tab === "cards" ? "DIGITAL BUSINESS CARDS" : "COMPANY PROFILE"}</span><h1>{tab === "cards" ? t("名片管理") : t("公司設定")}</h1><p>{tab === "cards" ? t("統一管理同事的電子名片，讓每次聯繫更方便。") : t("統一品牌及公司資料，保持每張名片一致。")}</p></div>{tab === "cards" && <button className="btn btn-primary" onClick={() => setEditing("new")} disabled={loading || Boolean(error)}><Plus size={18} />{t("新增名片")}</button>}</div>
       {error && <div className="error-banner" role="alert"><span>{t(error)}</span><button className="btn btn-light" onClick={load}><RefreshCw size={15} />{t("重新載入")}</button></div>}
       {tab === "cards" && <><div className="stats-row">{[{ title: t("全部名片"), value: counts.all, icon: Users, note: t("集中管理所有同事資料"), cls: "blue" }, { title: t("已啟用"), value: counts.active, icon: CheckCircle2, note: t("名片資料已準備就緒"), cls: "green" }, { title: t("草稿"), value: counts.draft, icon: FileEdit, note: t("待確認或完善資料"), cls: "gold" }].map(s => <div className="stat" key={s.title}><div><span>{s.title}</span><strong>{loading ? "—" : s.value}<small>{t("張")}</small></strong><p>{s.note}</p></div><div className={`stat-icon ${s.cls}`}><s.icon size={23} /></div></div>)}</div>
       <div className="cards-layout"><section className="directory panel" aria-label={t("名片列表")}><div className="directory-heading"><h2>{t("同事名片 ")}<span>{cards.length}</span></h2><div><button className="btn btn-light btn-small" onClick={() => setImporting(true)} disabled={loading}><Upload size={15} /><span>{t("匯入 Excel")}</span></button><button className="btn btn-light btn-small" onClick={exportCSV} disabled={!cards.length}><Download size={15} /><span>{t("匯出")}</span></button></div></div><div className="filter-tabs" role="tablist" aria-label={t("名片狀態")}>{(["all", "active", "draft", "inactive"] as const).map(s => <button key={s} role="tab" aria-selected={s === status} className={status === s ? "selected" : ""} onClick={() => setStatus(s)}>{s === "all" ? t("全部") : t(statusLabels[s])}<span>{counts[s]}</span></button>)}</div><div className="filters"><label className="search"><Search size={17} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder={t("搜尋姓名、本部、部門或 Email…")} aria-label={t("搜尋名片")} />{search && <button className="icon-btn" aria-label={t("清除搜尋")} onClick={() => setSearch("")}><X size={15} /></button>}</label><select aria-label={t("篩選本部")} value={department} onChange={e => setDepartment(e.target.value)}><option value="all">{t("全部本部")}</option>{departments.map(d => <option key={d} value={d}>{uiLanguage === "zh" ? cards.find(c => c.department === d && c.departmentZh)?.departmentZh || d : d}</option>)}</select></div>
@@ -68,7 +66,7 @@ export default function CardManager() {
       <div className="workspace-bottom"><div className="fixed-link-note"><div className="section-icon"><QrCode size={21} /></div><div><strong>{t("資料可更新，連結保持不變。")}</strong><p>{t("修改職位或聯絡資料後，原有 QR Code 和 NFC 連結仍然可用。")}</p></div></div>{audit.length > 0 && <div className="recent-change"><span>{t("最近操作")}</span><strong>{t(audit[0].action)} · {audit[0].detail}</strong><small>{date(audit[0].createdAt, uiLanguage)}</small></div>}</div>
       </>}
       {tab === "settings" && !loading && <CompanyForm key={JSON.stringify(company)} company={company} onSave={saveCompany} />}
-      {tab === "guide" && <Guide />}
+      
       <footer className="workspace-footer"><span>PHK e-Name Card</span><span>{t("私人試用 · 分享連結目前只有你可開啟")}</span></footer></main>
     </div>
     {editing && <CardForm card={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} onSave={save} />}
