@@ -2,6 +2,7 @@
 import { useLanguage } from "./LanguageProvider";
 import { useState, type FormEvent } from "react";
 import { Save, LoaderCircle } from "lucide-react";
+import NfcPanel from "./NfcPanel";
 import Dialog from "./Dialog";
 import ImageUploadField from "./ImageUploadField";
 import { blankProfile, type Card, type CardProfile } from "../../lib/card-types";
@@ -13,7 +14,7 @@ export default function CardForm({ card, onClose, onSave }: { card?: Card; onClo
   async function submit(e: FormEvent) { e.preventDefault(); if (uploading) return; setBusy(true); setError(""); try { await onSave(profile, card); } catch (e) { setError((e as Error).message); setBusy(false); } }
   return <Dialog title={card ? t("編輯電子名片") : t("新增電子名片")} subtitle={card ? t("更新資料後，原有 QR Code 及分享連結仍然可用。") : t("建立名片後，可預覽並產生分享 QR Code。")} onClose={() => { if (!busy) onClose(); }} wide>
     <form onSubmit={submit}>
-      <div className="form-body"><p className="organization-hierarchy">{t("公司 → 本部 → 部門")}</p><div className="form-section-title">{t("基本資料 ")}<span>PROFILE</span></div><div className="form-grid">
+      <div className="form-body">{card?.status==="active" && <NfcPanel key={card.id} id={card.id}/>}<p className="organization-hierarchy">{t("公司 → 本部 → 部門")}</p><div className="form-section-title">{t("基本資料 ")}<span>PROFILE</span></div><div className="form-grid">
         {field("employeeCode", t("員工編號"), { required: true, placeholder: t("例如 PHK-001"), maxLength: 40 })}
         <label className="field"><span>{t("名片狀態")}</span><select value={profile.status} onChange={e => setProfile(p => ({ ...p, status: e.target.value as CardProfile["status"] }))}><option value="active">{t("已啟用")}</option><option value="draft">{t("草稿")}</option><option value="inactive">{t("已停用")}</option></select></label>
         {field("nameEn", t("英文姓名"), { required: true, placeholder: "Alex Chan", maxLength: 100 })}{field("nameZh", t("中文姓名"), { placeholder: "陳大文", maxLength: 100 })}
