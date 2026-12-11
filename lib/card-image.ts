@@ -2,7 +2,7 @@ import type { Card, CompanySettings } from "./card-types";
 import { htmlEscape } from "./card-files";
 
 type ImageAssets = { logo: string; qr: string; language?: "en" | "zh" };
-const W = 1440, H = 720, LEFT = 54, CONTENT = W - LEFT * 2;
+const W = 1080, H = 1440, LEFT = 88, CONTENT = W - LEFT * 2;
 const imageData = /^data:image\/png;base64,[a-zA-Z0-9+/=]+$/;
 const font = "'PUD Sans Serif-M', 'PHK Sans', Arial, sans-serif";
 function estimatedWidth(text: string, size: number) {
@@ -37,20 +37,54 @@ export function makeCardImageSVG(card: Card, company: CompanySettings, assets: I
   const address = zh ? card.addressZh || card.address || company.addressZh || company.address : card.address || company.address;
   const fax = card.fax || company.fax;
   const companyName = zh ? company.companyZh || company.companyEn : company.companyEn;
-  const label=(v:string|undefined,x:number,y:number,size:number,width:number,weight=400)=>v?.trim()? `<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" data-width="${width}" fill="#171717">${esc(v.trim())}</text>`:"";
-  const rows:string[]=[];
-  const mobiles=[card.mobile,card.mobile2].map(v=>v?.trim()).filter(Boolean);
-  const numbers=[[zh?"電話":"Tel",company.mainPhone],[zh?"直線":"Direct Line",card.phone],[zh?"傳真":"Fax",fax]].filter(([,v])=>v?.trim()).map(([k,v])=>k+": "+v);
-  if(mobiles.length===1 && numbers.length<3)numbers.push((zh?"手提":"Mobile")+": "+mobiles[0]);
-  else if(mobiles.length)rows.push((zh?"手提":"Mobile")+": "+mobiles.join(",  "));
-  if(numbers.length)rows.unshift(numbers.join("    "));
-  if(card.email)rows.push("E-mail: "+card.email);
-  const addressRows=(address||"").split(/\r?\n/).flatMap(v=>fitImageText(v,30,CONTENT,3)).slice(0,3);
-  const org=zh?label([companyName,department].filter(Boolean).join("　　"),LEFT,372,44,CONTENT,600):
-    label(department,LEFT,333,36,CONTENT)+label(companyName,LEFT,392,47,CONTENT,600);
-  const identity=zh?label(section,420,86,36,745)+label(title,420,142,36,745)+label(name,420,250,83,745):
-    label(name,420,122,71,745)+label(title,420,185,34,745)+label(section,420,233,34,745);
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}"><rect width="100%" height="100%" fill="white"/><image x="54" y="66" width="308" height="48" xlink:href="${assets.logo}"/><image x="1190" y="45" width="202" height="202" xlink:href="${assets.qr}"/>${identity}${org}${[...addressRows,...rows].map((v,i)=>label(v,LEFT,460+i*43,30,CONTENT)).join("")}</svg>`;
+  const text = (value: string, y: number, size: number, options: { color?: string; weight?: number; align?: "start" | "middle"; maxLines?: number; x?: number; width?: number } = {}) => {
+    const align = options.align || "start", x = options.x ?? (align === "middle" ? W / 2 : LEFT);
+    return fitImageText(value, size, options.width || CONTENT, options.maxLines || 1).map((line, i) => `<text x="${x}" y="${y + i * size * 1.25}" font-size="${size}" font-weight="${options.weight || 400}" fill="${options.color || "#1a2b3d"}" text-anchor="${align}">${esc(line)}</text>`).join("");
+  };
+  const nameWidth = 562, nameX = 430, nameSize = zh ? 48 : 40;
+  let identity = "";
+  if (zh) {
+    let y = 185;
+    for (const item of [section, title].filter(Boolean)) { identity += text(item || "", y, 24, { x: nameX, width: nameWidth }); y += 32; }
+    identity += text(name, 326, nameSize, { x: nameX, width: nameWidth, maxLines: 2 });
+  } else {
+    identity += text(name, 216, nameSize, { x: nameX, width: nameWidth, maxLines: 2 });
+    let y = 216 + fitImageText(name, nameSize, nameWidth, 2).length * 50 + 12;
+    for (const item of [title, section].filter(Boolean)) { identity += text(item || "", y, 24, { x: nameX, width: nameWidth }); y += 32; }
+  }
+  const organization = zh ? [companyName,department].filter(Boolean).join("　　") : companyName;
+  const orgSize=Math.min(28,28*CONTENT/Math.max(1,estimatedWidth(organization,28)));
+  const companyLines=1;
+  const addressY = 430 + Math.max(1, companyLines) * 35;
+  const addressParts = address ? address.split(/\r?\n/).flatMap(line => fitImageText(line, 22, CONTENT, 3)).slice(0, 3) : [];
+  const addressText = addressParts.map((line, i) => text(line, addressY + i * 28, 22, { color: "#44566a" })).join("");
+  const phoneItems = [company.mainPhone ? `${zh ? "電話" : "Tel"}: ${company.mainPhone}` : "", card.phone ? `${zh ? "直線" : "Direct Line"}: ${card.phone}` : "", fax ? `${zh ? "傳真" : "Fax"}: ${fax}` : ""].filter(Boolean);
+  const nums=[card.mobile,card.mobile2].filter(Boolean);
+  const mobileText=nums.length ? (zh?"手提":"Mobile")+": "+nums.join(",  ") : "";
+  const separate=nums.length>1 || phoneItems.length>=3;
+  if(mobileText&&!separate)phoneItems.push(mobileText);
+  const phones=phoneItems.join("   "),mobiles=separate?mobileText:"";
+  const phoneY=Math.max(557,addressY+addressParts.length*28+17);
+  const mobileY=phoneY+(phones?32:0), emailY=mobileY+(mobiles?32:0);
+  const lineSize=(value:string)=>Math.min(20,20*CONTENT/Math.max(1,estimatedWidth(value,20)));
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(name)} digital business card">
+<rect width="${W}" height="${H}" fill="#fff"/>
+<g font-family="${font}">
+<image x="${LEFT}" y="70" width="314" height="${314 * 226 / 1477}" xlink:href="${assets.logo}"/>
+${card.isDemo ? `<text x="992" y="94" text-anchor="end" font-size="16" fill="#8c9bab">${zh ? "示範資料" : "DEMO PROFILE"}</text>` : ""}
+${identity}
+${!zh && department ? text(department,390,Math.min(24,24*CONTENT/Math.max(1,estimatedWidth(department,24)))) : ""}
+${text(organization,430,orgSize,{weight:600})}
+${addressText}
+${text(phones, phoneY, lineSize(phones), { maxLines: 1, color: "#44566a" })}
+${text(mobiles, mobileY, lineSize(mobiles), { maxLines: 1, color: "#44566a" })}
+${text(card.email ? `E-mail: ${card.email}` : "", emailY, 22, { color: "#44566a" })}
+<path d="M88 720H992" stroke="#e5eaf0" stroke-width="2"/>
+<image x="330" y="782" width="420" height="420" xlink:href="${assets.qr}"/>
+${text(zh ? "掃碼查看電子名片及儲存聯絡人" : "Scan to view profile and save contact", 1250, 22, { color: "#6e8094", align: "middle" })}
+<path d="M88 1330H992" stroke="#e9edf2" stroke-width="2"/>
+${text(zh ? "電子名片" : "Digital business card", 1375, 19, { color: "#9aa7b7", align: "middle" })}
+</g></svg>`;
 }
 
 async function toImageDataURL(blob: Blob) {
@@ -89,7 +123,7 @@ export async function createCardPNG(card: Card, company: CompanySettings, qr: st
       context.font = `${weight} ${size}px ${font}`;
       context.fillStyle = label.getAttribute("fill") || "#1a2b3d";
       context.textAlign = label.getAttribute("text-anchor") === "middle" ? "center" : label.getAttribute("text-anchor") === "end" ? "right" : "left";
-      context.fillText(label.textContent || "", Number(label.getAttribute("x")), Number(label.getAttribute("y")), Number(label.getAttribute("data-width")));
+      context.fillText(label.textContent || "", Number(label.getAttribute("x")), Number(label.getAttribute("y")));
     }
     return await new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("未能匯出 PNG 圖片。")), "image/png"));
   } finally { URL.revokeObjectURL(objectURL); }
