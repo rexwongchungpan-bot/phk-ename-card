@@ -2,6 +2,7 @@ import {db,findCard,auditStatement} from './card-store';
 import {requireAdmin,sameOrigin,readJSON,json,failure,APIError} from './api-utils';
 export async function manageNfc(req:Request){try{
  const {userId}=await requireAdmin();const database=db();
+ await database.prepare('CREATE TABLE IF NOT EXISTS nfc_tags(token TEXT PRIMARY KEY, serial TEXT NOT NULL, card_id TEXT NOT NULL, owner_id TEXT NOT NULL, issued TEXT NOT NULL, revoked TEXT, UNIQUE(owner_id,serial));').run();
  if(req.method==='GET')return json((await database.prepare('SELECT token,serial,card_id,issued,revoked FROM nfc_tags WHERE owner_id=? ORDER BY issued DESC').bind(userId).all()).results);
  if(req.method!=='POST')return json({},405);
  sameOrigin(req);const b=await readJSON(req),now=new Date().toISOString();
