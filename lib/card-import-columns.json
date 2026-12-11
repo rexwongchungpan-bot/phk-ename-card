@@ -1,0 +1,23 @@
+[
+  {"key":"employeeCode","zh":"員工編號","en":"Employee ID"},
+  {"key":"nameEn","zh":"英文姓名","en":"Name (English)"},
+  {"key":"nameZh","zh":"中文姓名","en":"Name (Chinese)"},
+  {"key":"titleEn","zh":"英文職位","en":"Job title (English)"},
+  {"key":"titleZh","zh":"中文職位","en":"Job title (Chinese)"},
+  {"key":"divisionEn","zh":"本部（英文）","en":"Division (English)"},
+  {"key":"divisionZh","zh":"本部（中文）","en":"Division (Chinese)"},
+  {"key":"departmentEn","zh":"部門（英文）","en":"Department (English)"},
+  {"key":"departmentZh","zh":"部門（中文）","en":"Department (Chinese)"},
+  {"key":"email","zh":"電郵","en":"Email"},
+  {"key":"phone","zh":"電話／直線","en":"Direct line"},
+  {"key":"mobile","zh":"手提電話 1","en":"Mobile 1"},
+  {"key":"mobile2","zh":"手提電話 2","en":"Mobile 2"},
+  {"key":"whatsapp","zh":"WhatsApp 號碼","en":"WhatsApp number"},
+  {"key":"fax","zh":"傳真","en":"Fax"},
+  {"key":"address","zh":"英文地址","en":"Address (English)"},
+  {"key":"addressZh","zh":"中文地址","en":"Address (Chinese)"},
+  {"key":"portraitUrl","zh":"照片網址","en":"Photo URL"},
+  {"key":"status","zh":"名片狀態","en":"Card status"},
+  {"key":"tint","zh":"頭像顏色","en":"Initials colour"},
+  {"key":"isDemo","zh":"示範資料","en":"Demo profile"}
+]
