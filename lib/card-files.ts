@@ -16,14 +16,14 @@ export function makeVCard(card: Card, company: CompanySettings, url: string) {
   const title = [card.titleEn, card.titleZh].filter(Boolean).join(" / ");
   const address = card.address || company.address || card.addressZh || company.addressZh;
   const fax = card.fax || company.fax;
-  const lines = ["BEGIN:VCARD", "VERSION:4.0", `FN:${escapeVCard(name)}`, `ORG:${[company.companyEn, card.department, card.sectionEn || ""].map(escapeVCard).join(";")}`];
-  if (title) lines.push(`TITLE:${escapeVCard(title)}`);
+  const lines = ["BEGIN:VCARD", "VERSION:3.0", `N;CHARSET=UTF-8:;${escapeVCard(name)};;;`, `FN;CHARSET=UTF-8:${escapeVCard(name)}`, `ORG;CHARSET=UTF-8:${[company.companyEn, card.department, card.sectionEn || ""].map(escapeVCard).join(";")}`];
+  if (title) lines.push(`TITLE;CHARSET=UTF-8:${escapeVCard(title)}`);
   if (card.email) lines.push(`EMAIL;TYPE=work:${escapeVCard(card.email)}`);
-  if (card.phone) lines.push(`TEL;VALUE=uri;TYPE=work:tel:${card.phone.replace(/[^+\d]/g, "")}`);
-  if (company.mainPhone && company.mainPhone.replace(/\D/g, "") !== card.phone.replace(/\D/g, "")) lines.push(`TEL;VALUE=uri;TYPE=work:tel:${company.mainPhone.replace(/[^+\d]/g, "")}`);
-  if (fax) lines.push(`TEL;VALUE=uri;TYPE=work,fax:tel:${fax.replace(/[^+\d]/g, "")}`);
-  for (const mobile of [card.mobile, card.mobile2]) if (mobile) lines.push(`TEL;VALUE=uri;TYPE=cell:tel:${mobile.replace(/[^+\d]/g, "")}`);
-  if (address) lines.push(`ADR;TYPE=work:;;${escapeVCard(address)};;;;`);
+  if (card.phone) lines.push(`TEL;TYPE=work:${card.phone.replace(/[^+\d]/g, "")}`);
+  if (company.mainPhone && company.mainPhone.replace(/\D/g, "") !== card.phone.replace(/\D/g, "")) lines.push(`TEL;TYPE=work:${company.mainPhone.replace(/[^+\d]/g, "")}`);
+  if (fax) lines.push(`TEL;TYPE=work,fax:${fax.replace(/[^+\d]/g, "")}`);
+  for (const mobile of [card.mobile, card.mobile2]) if (mobile) lines.push(`TEL;TYPE=cell:${mobile.replace(/[^+\d]/g, "")}`);
+  if (address) lines.push(`ADR;CHARSET=UTF-8;TYPE=work:;;${escapeVCard(address)};;;;`);
   lines.push(`URL:${url}`, `UID:urn:uuid:${card.id}`, `REV:${card.updatedAt.replace(/[-:]/g, "").replace(/\.\d{3}/, "")}`, "END:VCARD");
   return lines.map(foldLine).join("\r\n") + "\r\n";
 }
