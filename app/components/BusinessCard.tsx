@@ -33,7 +33,7 @@ export default function BusinessCard({ card, company, language = "en", compact =
   const hasCompanyDetails = Boolean(companyAddress || company.mainPhone || company.fax || company.website);
   const useCustomCover = company.coverStyle === "custom" && Boolean(company.coverUrl) && !coverFailed;
   async function shareCard() {
-    const url = `https://rexwongchungpan-bot.github.io/phk-ename-card/?id=${card.id}`;
+    const url = `https://phk-ename-card.phk-office.workers.dev/#${card.id}`;
     setShareNotice("");
     try {
       if (navigator.share) await navigator.share({ title: `${card.nameEn} · ${company.companyEn}`, url });

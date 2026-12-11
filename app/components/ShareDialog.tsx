@@ -21,7 +21,7 @@ export default function ShareDialog({ card, company, language = "en", onClose, p
   const [image, setImage] = useState(""), [error, setError] = useState(""), [copied, setCopied] = useState(false), [url, setURL] = useState("");
   const [savingImage, setSavingImage] = useState(false), [imageLanguage, setImageLanguage] = useState<"en" | "zh">(language);
   useEffect(() => {
-    const link = `https://rexwongchungpan-bot.github.io/phk-ename-card/?id=${card.id}`; setURL(link);
+    const link = `https://phk-ename-card.phk-office.workers.dev/#${card.id}`; setURL(link);
     QRCode.toDataURL(link, { width: 1024, margin: 4, errorCorrectionLevel: "M", color: { dark: "#11243b", light: "#ffffff" } }).then(setImage).catch(() => setError("未能產生 QR Code，請重新開啟。"));
   }, [card.id]);
   const copy = async () => { try { await copyText(url); setCopied(true); setTimeout(() => setCopied(false), 2500); } catch (e) { setError((e as Error).message); } };

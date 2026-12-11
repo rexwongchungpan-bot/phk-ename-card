@@ -48,10 +48,10 @@ export default function CardManager() {
   async function importRows(rows: CardProfile[]) { const r = await api<{ created: number; updated: number }>("/api/admin/import", "POST", { rows }); setImporting(false); await load(); setNotice(`已新增 ${r.created} 張及更新 ${r.updated} 張名片。`); }
   async function saveCompany(value: CompanySettings) { await api("/api/admin/settings", "PUT", value); setCompany(value); await load(); setNotice("公司設定已更新。"); }
   async function deactivate() { if (!deactivating) return; setSavingStatus(true); try { await api(`/api/admin/cards/${deactivating.id}`, "PUT", { ...deactivating, status: "inactive", version: deactivating.version }); setDeactivating(null); await load(); setNotice("名片已停用，分享頁面不再顯示聯絡資料。"); } catch (e) { setError((e as Error).message); setDeactivating(null); } finally { setSavingStatus(false); } }
-  async function copyLink(card: Card) { try { await copyText(`https://rexwongchungpan-bot.github.io/phk-ename-card/?id=${card.id}`); setNotice("名片連結已複製。"); } catch (e) { setError((e as Error).message); } }
-  const exportCSV = () => downloadFile("PHK_eNameCards.csv", makeCSV(cards.map(c => ({ ...c, id: c.id, link: `https://rexwongchungpan-bot.github.io/phk-ename-card/?id=${c.id}` })), [...csvColumns, "id", "link"]), "text/csv;charset=utf-8");
+  async function copyLink(card: Card) { try { await copyText(`https://phk-ename-card.phk-office.workers.dev/#${card.id}`); setNotice("名片連結已複製。"); } catch (e) { setError((e as Error).message); } }
+  const exportCSV = () => downloadFile("PHK_eNameCards.csv", makeCSV(cards.map(c => ({ ...c, id: c.id, link: `https://phk-ename-card.phk-office.workers.dev/#${c.id}` })), [...csvColumns, "id", "link"]), "text/csv;charset=utf-8");
   return <div className="app-shell">
-    <aside className="sidebar"><a className="app-brand" href="/"><div className="brand-icon"><CreditCard size={24} /></div><div><strong>PHK</strong><span>e-Name Card</span></div></a><div className="sidebar-label">WORKSPACE</div><nav aria-label={t("管理導覽")}>
+    <aside className="sidebar"><a className="app-brand" href="/admin"><div className="brand-icon"><CreditCard size={24} /></div><div><strong>PHK</strong><span>e-Name Card</span></div></a><div className="sidebar-label">WORKSPACE</div><nav aria-label={t("管理導覽")}>
       <button className={tab === "cards" ? "active" : ""} onClick={() => setTab("cards")}><CreditCard size={19} /><span>{t("名片管理")}</span><span className="nav-count">{cards.length}</span></button>
       <button className={tab === "settings" ? "active" : ""} onClick={() => setTab("settings")}><Settings2 size={19} /><span>{t("公司設定")}</span></button>
       <button className={tab === "guide" ? "active" : ""} onClick={() => setTab("guide")}><BookOpen size={19} /><span>{t("使用指引")}</span></button>

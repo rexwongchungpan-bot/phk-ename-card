@@ -10,7 +10,7 @@ export default function SignatureDialog({ card, company, onClose }: { card: Card
   const { t } = useLanguage();
 
   const [copied, setCopied] = useState(false), [error, setError] = useState("");
-  const url = `https://rexwongchungpan-bot.github.io/phk-ename-card/?id=${card.id}`, html = makeSignature(card, company, url);
+  const url = `https://phk-ename-card.phk-office.workers.dev/#${card.id}`, html = makeSignature(card, company, url);
   const copy = async () => {
     try { if (!navigator.clipboard?.write || typeof ClipboardItem === "undefined") throw new Error("此瀏覽器未能複製格式，請下載簽名檔案，開啟後複製貼上。");
       const plain = [card.nameEn, card.nameZh, card.titleEn, company.companyEn, card.email, card.phone, card.mobile, card.mobile2, url].filter(Boolean).join("\n");
