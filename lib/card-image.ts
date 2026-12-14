@@ -43,19 +43,22 @@ export function makeCardImageSVG(card: Card, company: CompanySettings, assets: I
   };
   const nameWidth = 562, nameX = 430, nameSize = zh ? 48 : 40;
   let identity = "";
-  if (zh) {
-    let y = 185;
-    for (const item of [section, title].filter(Boolean)) { identity += text(item || "", y, 24, { x: nameX, width: nameWidth }); y += 32; }
-    identity += text(name, 326, nameSize, { x: nameX, width: nameWidth, maxLines: 2 });
-  } else {
-    identity += text(name, 216, nameSize, { x: nameX, width: nameWidth, maxLines: 2 });
-    let y = 216 + fitImageText(name, nameSize, nameWidth, 2).length * 50 + 12;
-    for (const item of [title, section].filter(Boolean)) { identity += text(item || "", y, 24, { x: nameX, width: nameWidth }); y += 32; }
-  }
+  // Place each group relative to the last visible baseline, including wrapped names.
+  const details = (zh ? [section, title] : [title, section]).filter(item => item?.trim());
+  const nameY = zh && details.length ? 185 + (details.length - 1) * 32 + 65 : 216;
+  const nameBottom = nameY + (fitImageText(name, nameSize, nameWidth, 2).length - 1) * nameSize * 1.25;
+  const detailY = zh ? 185 : nameBottom + 41;
+  details.forEach((item, i) => {
+    identity += text(item!, detailY + i * 32, 24, { x: nameX, width: nameWidth });
+  });
+  identity += text(name, nameY, nameSize, { x: nameX, width: nameWidth, maxLines: 2 });
+  const identityBottom = !zh && details.length ? detailY + (details.length - 1) * 32 : nameBottom;
+  const divisionY = identityBottom + (zh ? 78 : 62);
+  const showDivision = !zh && !!department?.trim();
+  const companyY = divisionY + (showDivision ? 40 : 0);
   const organization = zh ? [companyName,department].filter(Boolean).join("　　") : companyName;
   const orgSize=Math.min(28,28*CONTENT/Math.max(1,estimatedWidth(organization,28)));
-  const companyLines=1;
-  const addressY = 430 + Math.max(1, companyLines) * 35;
+  const addressY = companyY + 35;
   const addressParts = address ? address.split(/\r?\n/).flatMap(line => fitImageText(line, 22, CONTENT, 3)).slice(0, 3) : [];
   const addressText = addressParts.map((line, i) => text(line, addressY + i * 28, 22, { color: "#44566a" })).join("");
   const phoneItems = [company.mainPhone ? `${zh ? "電話" : "Tel"}: ${company.mainPhone}` : "", card.phone ? `${zh ? "直線" : "Direct Line"}: ${card.phone}` : "", fax ? `${zh ? "傳真" : "Fax"}: ${fax}` : ""].filter(Boolean);
@@ -64,7 +67,7 @@ export function makeCardImageSVG(card: Card, company: CompanySettings, assets: I
   const separate=nums.length>1 || phoneItems.length>=3;
   if(mobileText&&!separate)phoneItems.push(mobileText);
   const phones=phoneItems.join("   "),mobiles=separate?mobileText:"";
-  const phoneY=Math.max(557,addressY+addressParts.length*28+17);
+  const phoneY = addressParts.length ? addressY + (addressParts.length - 1) * 28 + 35 : companyY + 35;
   const mobileY=phoneY+(phones?32:0), emailY=mobileY+(mobiles?32:0);
   const lineSize=(value:string)=>Math.min(20,20*CONTENT/Math.max(1,estimatedWidth(value,20)));
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(name)} digital business card">
@@ -73,8 +76,8 @@ export function makeCardImageSVG(card: Card, company: CompanySettings, assets: I
 <image x="${LEFT}" y="70" width="314" height="${314 * 226 / 1477}" xlink:href="${assets.logo}"/>
 ${card.isDemo ? `<text x="992" y="94" text-anchor="end" font-size="16" fill="#8c9bab">${zh ? "示範資料" : "DEMO PROFILE"}</text>` : ""}
 ${identity}
-${!zh && department ? text(department,390,Math.min(24,24*CONTENT/Math.max(1,estimatedWidth(department,24)))) : ""}
-${text(organization,430,orgSize,{weight:600})}
+${showDivision ? text(department,divisionY,Math.min(24,24*CONTENT/Math.max(1,estimatedWidth(department,24)))) : ""}
+${text(organization,companyY,orgSize,{weight:600})}
 ${addressText}
 ${text(phones, phoneY, lineSize(phones), { maxLines: 1, color: "#44566a" })}
 ${text(mobiles, mobileY, lineSize(mobiles), { maxLines: 1, color: "#44566a" })}
